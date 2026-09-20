@@ -341,7 +341,7 @@ def sort_grades_by_normsq(A):
 def blade_split(A, alg):
     Ar, g = sort_grades_by_normsq(A)[-1]
     projects = sorted([P(e, Ar) for e in alg.frame], key=normsq)[-g:]
-    wed = gprod(projects)
+    wed = wedge(projects)
     ratio = np.median(terms_ratio(Ar, wed))
     projects[0] *= ratio
     return projects
@@ -406,7 +406,7 @@ def simplicial_derivative(F, vectors, alg, h=1e-6, frame=None, r_frame=None):
 
 
 def terms_ratio(A, B: MultiVector):
-    valid_keys = [k for k in B.keys() if not np.isclose(B[k], 0)]
+    valid_keys = [k for k in B.keys() if not (np.isclose(B[k], 0) or np.isclose(A[k], 0))]
     return np.divide([A[k] for k in valid_keys], [B[k] for k in valid_keys])
 
 

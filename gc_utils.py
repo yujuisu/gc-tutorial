@@ -5,6 +5,32 @@ from kingdon import Algebra, MultiVector
 from math import factorial
 
 
+def _scalar_value(obj):
+    if isinstance(obj, (int, float, np.number)):
+        return float(obj)
+    if hasattr(obj, "e"):
+        return _scalar_value(obj.e)
+    if isinstance(obj, list):
+        return _scalar_value(obj[0]) if obj else 0.0
+    if isinstance(obj, MultiVector):
+        vals = np.asarray(obj.asfullmv(), dtype=object).ravel()
+        return _scalar_value(vals[0]) if vals.size else 0.0
+    return float(obj)
+
+
+def _nonscalar_coeffs(obj):
+    if isinstance(obj, (int, float, np.number)):
+        return np.array([], dtype=np.float64)
+    if hasattr(obj, "e"):
+        return np.array([], dtype=np.float64)
+    if isinstance(obj, MultiVector):
+        vals = np.asarray(obj.asfullmv(), dtype=object).ravel()
+        if vals.size <= 1:
+            return np.array([], dtype=np.float64)
+        return np.array([_scalar_value(v) for v in vals[1:]], dtype=np.float64)
+    return np.array([], dtype=np.float64)
+
+
 def random_vector(alg: Algebra):
     vec = np.random.random(alg.d)
     return alg.vector(vec)
@@ -51,7 +77,7 @@ def cross(A, B):
 
 
 def normsq(A: MultiVector):
-    return abs(A.sp(A.reverse())[0])
+    return abs(_scalar_value(A.sp(A.reverse())))
 
 
 def norm(A):
@@ -66,7 +92,7 @@ def normalize(A, tol=1e-6):
 
 def inv(A: MultiVector, tol=1e-6):
     Ar = A.reverse()
-    n = A.sp(Ar)[0]
+    n = _scalar_value(A.sp(Ar))
     assert abs(n) > tol, f"normsq {n}"
     return Ar / n
 
@@ -105,17 +131,19 @@ def assert_simple(A, tol=1e-8):
     Asquare = A**2
     if isinstance(A, (int, float)):
         return Asquare
-    if Asquare[1:]:
-        assert np.max(np.abs(Asquare[1:])) < tol, f"not simple, {Asquare[1:]}"
-    return Asquare[0]
+    nonscalar = _nonscalar_coeffs(Asquare)
+    if nonscalar.size:
+        assert np.max(np.abs(nonscalar)) < tol, f"not simple, {nonscalar}"
+    return _scalar_value(Asquare)
 
 
 def assert_not_simple(A, tol=1e-6):
     Asquare = A**2
     assert len(Asquare.grades) > 1, "simple"
-    if Asquare[1:]:
-        assert np.max(np.abs(Asquare[1:])) > tol, "simple"
-    return Asquare[0]
+    nonscalar = _nonscalar_coeffs(Asquare)
+    if nonscalar.size:
+        assert np.max(np.abs(nonscalar)) > tol, "simple"
+    return _scalar_value(Asquare)
 
 
 def P(X, A: MultiVector, tol=1e-6):  # projection of X onto a simple blade A
@@ -328,7 +356,7 @@ def extract_first_value(obj):
 
 def extract_scalar(obj):
     if isinstance(obj, (MultiVector, list)):
-        return obj[0]
+        return _scalar_value(obj)
     if isinstance(obj, (int, float)):
         return obj
 
@@ -406,12 +434,23 @@ def simplicial_derivative(F, vectors, alg, h=1e-6, frame=None, r_frame=None):
 
 
 def terms_ratio(A, B: MultiVector):
-    valid_keys = [k for k in B.keys() if not (np.isclose(B[k], 0) or np.isclose(A[k], 0))]
-    return np.divide([A[k] for k in valid_keys], [B[k] for k in valid_keys])
+    a_items = {k: _scalar_value(v) for k, v in A.items()}
+    b_items = {k: _scalar_value(v) for k, v in B.items()}
+    valid_keys = [
+        k
+        for k in b_items
+        if not (np.isclose(b_items.get(k, 0.0), 0.0) or np.isclose(a_items.get(k, 0.0), 0.0))
+    ]
+    if not valid_keys:
+        return np.array([], dtype=np.float64)
+    return np.divide(
+        [a_items.get(k, 0.0) for k in valid_keys],
+        [b_items.get(k, 0.0) for k in valid_keys],
+    )
 
 
 def blade_exp(B, tol=1e-6) -> MultiVector:
-    signature = (B**2)[0]
+    signature = _scalar_value(B**2)
     if abs(signature) < tol:
         return 1 + B
     t = norm(B)
@@ -424,11 +463,11 @@ def blade_exp(B, tol=1e-6) -> MultiVector:
 
 def simple_rotor_log(R: MultiVector, tol=1e-6):
     blade = R.grade(2)
-    signature = (blade**2)[0]
+    signature = _scalar_value(blade**2)
     if signature > tol:
-        return np.arccosh(R[0]) * normalize(blade)
+        return np.arccosh(_scalar_value(R)) * normalize(blade)
     if signature < -tol:
-        return np.arccos(R[0]) * normalize(blade)
+        return np.arccos(_scalar_value(R)) * normalize(blade)
     else:
         return blade
 
@@ -530,7 +569,7 @@ def bivector_split(F, alg: Algebra):
     if m <= 1:
         return F
     Ck = [(1 / factorial(r)) * wedge_power(F, r) for r in range(m + 1)]
-    Ck2 = [(-1) ** (m - i) * alg.sp(Ck[i], Ck[i])[0] for i in range(m + 1)]
+    Ck2 = [(-1) ** (m - i) * _scalar_value(alg.sp(Ck[i], Ck[i])) for i in range(m + 1)]
     Lk = np.roots(Ck2)
     mv_map_list = [{} for _ in range(m)]
     ck_inner_list = [alg.ip(Ck[i - 1], Ck[i]) for i in range(1, m + 1)]
@@ -552,11 +591,11 @@ def bivector_split(F, alg: Algebra):
 
 def trans2matrix(f, alg: Algebra):
     values = [f(a) for a in alg.frame]
-    return np.array([[ar.sp(v)[0] for v in values] for ar in reciprocal(alg.frame)])
+    return np.array([[ _scalar_value(ar.sp(v)) for v in values] for ar in reciprocal(alg.frame)])
 
 
 def det(f, I, Ip: MultiVector, alg):
-    return (outermorphism(f, I, alg) * Ip.reverse() / normsq(Ip))[0]
+    return _scalar_value(outermorphism(f, I, alg) * Ip.reverse() / normsq(Ip))
 
 
 def random_versor(r, alg):

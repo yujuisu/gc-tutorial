@@ -1,0 +1,6 @@
+[flake8]
+# Ignore specific rules globally
+ignore = E501, F401
+
+# Or ignore all .ipynb files completely
+exclude = *.ipynb

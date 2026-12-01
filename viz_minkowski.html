@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Minkowski Spacetime Orthogonality</title>
+<style>
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #0f172a;
+    color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+    padding: 20px;
+    user-select: none;
+  }
+  canvas {
+    background: #1e293b;
+    border-radius: 10px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+    cursor: grab;
+    touch-action: none;
+  }
+  canvas:active {
+    cursor: grabbing;
+  }
+  .controls {
+    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: center;
+    background: #1e293b;
+    padding: 12px 20px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+  }
+  label {
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .readout {
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 13px;
+    color: #94a3b8;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="spacetime" width="580" height="580"></canvas>
+
+<div class="controls">
+  <label>Velocity (v/c): <strong id="betaVal" style="color:#4ade80; min-width:42px;">0.45</strong>
+    <input type="range" id="beta" min="-0.85" max="0.85" step="0.01" value="0.45">
+  </label>
+  <label><input type="checkbox" id="hyperbola" checked> Hyperbola &amp; Tangent</label>
+  <label><input type="checkbox" id="bounce" checked> Light-Cone Bounce</label>
+</div>
+<div class="readout" id="readout"></div>
+
+<script>
+const canvas = document.getElementById('spacetime');
+const ctx = canvas.getContext('2d');
+const betaSlider = document.getElementById('beta');
+const betaVal = document.getElementById('betaVal');
+const hyperbolaChk = document.getElementById('hyperbola');
+const bounceChk = document.getElementById('bounce');
+const readout = document.getElementById('readout');
+
+const W = canvas.width, H = canvas.height;
+const CX = W / 2, CY = H / 2;
+const SCALE = 120; // pixels per unit
+
+let beta = 0.45;
+let isDragging = false;
+let dragMode = 'timelike'; // 'timelike' or 'spacelike'
+
+const toPx = (x, t) => [CX + x * SCALE, CY - t * SCALE];
+const fromPx = (px, py) => [(px - CX) / SCALE, (CY - py) / SCALE];
+
+function drawLine(x1, t1, x2, t2, color, width = 2, dash = []) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.setLineDash(dash);
+  ctx.beginPath();
+  ctx.moveTo(...toPx(x1, t1));
+  ctx.lineTo(...toPx(x2, t2));
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawHandle(x, t, color, radius = 7) {
+  const [px, py] = toPx(x, t);
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(px, py, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function draw() {
+  betaVal.textContent = beta.toFixed(2);
+  betaSlider.value = beta;
+  ctx.clearRect(0, 0, W, H);
+
+  const gamma = 1 / Math.sqrt(1 - beta * beta);
+
+  // 1. Background Grid & Rest Frame Axes
+  for (let i = -3; i <= 3; i++) {
+    drawLine(i, -3, i, 3, '#334155', 1);
+    drawLine(-3, i, 3, i, '#334155', 1);
+  }
+  drawLine(-3, 0, 3, 0, '#64748b', 1.5);
+  drawLine(0, -3, 0, 3, '#64748b', 1.5);
+
+  // 2. Light Cone (ct = ±x)
+  drawLine(-3, -3, 3, 3, '#f59e0b', 2, [6, 6]);
+  drawLine(-3, 3, 3, -3, '#f59e0b', 2, [6, 6]);
+
+  // 3. Moving Observer Axes (Timelike ct' & Orthogonal Spacelike x')
+  const L = 2.6;
+  drawLine(-L * beta, -L, L * beta, L, '#4ade80', 3); // ct' worldline
+  drawLine(-L, -L * beta, L, L * beta, '#f43f5e', 3); // x' simultaneity
+
+  // 4. Invariant Hyperbolas & Tangents
+  if (hyperbolaChk.checked) {
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+    ctx.lineWidth = 1.5;
+
+    // Spacelike hyperbola: x^2 - t^2 = 1
+    [-1, 1].forEach(sign => {
+      ctx.beginPath();
+      for (let t = -2.2; t <= 2.2; t += 0.04) {
+        const x = sign * Math.sqrt(1 + t * t);
+        const [px, py] = toPx(x, t);
+        t === -2.2 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    });
+
+    // Timelike hyperbola: t^2 - x^2 = 1
+    [-1, 1].forEach(sign => {
+      ctx.beginPath();
+      for (let x = -2.2; x <= 2.2; x += 0.04) {
+        const t = sign * Math.sqrt(1 + x * x);
+        const [px, py] = toPx(x, t);
+        x === -2.2 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    });
+
+    // Point on Timelike Unit Hyperbola: (gamma * beta, gamma)
+    // Tangent here has slope = beta (parallel to x' axis!)
+    const tx = gamma * beta, tt = gamma;
+    const tLen = 0.75;
+    drawLine(tx - tLen, tt - tLen * beta, tx + tLen, tt + tLen * beta, '#f43f5e', 2.5, [4, 3]);
+    drawHandle(tx, tt, '#4ade80', 7); // Draggable handle on timelike hyperbola
+
+    // Point on Spacelike Unit Hyperbola: (gamma, gamma * beta)
+    // Tangent here has slope = 1 / beta (parallel to ct' axis!)
+    const sx = gamma, st = gamma * beta;
+    drawLine(sx - tLen * beta, st - tLen, sx + tLen * beta, st + tLen, '#4ade80', 2.5, [4, 3]);
+    drawHandle(sx, st, '#38bdf8', 7); // Draggable handle on spacelike hyperbola
+  } else {
+    // Fallback draggable handle along worldline if hyperbola is hidden
+    drawHandle(1.5 * beta, 1.5, '#4ade80', 7);
+  }
+
+  // 5. Light-Clock Bounce Construction
+  if (bounceChk.checked) {
+    const tau = 1.0;
+    const emitX = -gamma * beta * tau, emitT = -gamma * tau;
+    const recvX =  gamma * beta * tau, recvT =  gamma * tau;
+    const bX = gamma * tau, bT = gamma * beta * tau;
+
+    drawLine(emitX, emitT, bX, bT, '#e879f9', 2, [4, 4]);
+    drawLine(bX, bT, recvX, recvT, '#e879f9', 2, [4, 4]);
+
+    [[emitX, emitT], [recvX, recvT], [bX, bT]].forEach(([x, t]) => {
+      drawHandle(x, t, '#e879f9', 4.5);
+    });
+  }
+
+  // Labels & Math Readout
+  ctx.font = 'bold 13px system-ui';
+  ctx.fillStyle = '#4ade80'; ctx.fillText("ct' (Worldline)", ...toPx(L * beta + 0.08, L - 0.1));
+  ctx.fillStyle = '#f43f5e'; ctx.fillText("x' (Simultaneous)", ...toPx(L - 0.95, L * beta - 0.14));
+  ctx.fillStyle = '#f59e0b'; ctx.fillText("Light Cone (c)", ...toPx(1.75, 2.02));
+
+  const u = [gamma, gamma * beta]; // timelike unit vector (ct, x)
+  const v = [gamma * beta, gamma]; // spacelike unit vector (ct, x)
+  const dot = (-u[0] * v[0] + u[1] * v[1]).toFixed(4);
+  readout.textContent = `Minkowski Inner Product: -(ct₁)(ct₂) + (x₁)(x₂) = ${dot}  |  Drag handles on canvas to tilt`;
+}
+
+// Interactive Canvas Dragging
+function updateFromPointer(e) {
+  const rect = canvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  const [x, t] = fromPx(clientX - rect.left, clientY - rect.top);
+
+  let newBeta = dragMode === 'spacelike'
+    ? (Math.abs(x) > 0.1 ? t / x : beta)
+    : (Math.abs(t) > 0.1 ? x / t : beta);
+
+  beta = Math.max(-0.85, Math.min(0.85, newBeta));
+  draw();
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const [x, t] = fromPx(e.clientX - rect.left, e.clientY - rect.top);
+  // Determine whether the user grabbed closer to the spacelike or timelike axis
+  dragMode = Math.abs(x) > Math.abs(t) ? 'spacelike' : 'timelike';
+  isDragging = true;
+  canvas.setPointerCapture(e.pointerId);
+  updateFromPointer(e);
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  if (isDragging) updateFromPointer(e);
+});
+
+canvas.addEventListener('pointerup', (e) => {
+  isDragging = false;
+  canvas.releasePointerCapture(e.pointerId);
+});
+
+betaSlider.addEventListener('input', () => {
+  beta = parseFloat(betaSlider.value);
+  draw();
+});
+[hyperbolaChk, bounceChk].forEach(el => el.addEventListener('input', draw));
+
+draw();
+</script>
+</body>
+</html>

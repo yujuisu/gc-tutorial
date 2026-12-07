@@ -27,7 +27,8 @@ def q (s₁ s₂ : ℝ) (v : Vec) : ℝ := B s₁ s₂ v v
 
 /-- Warm-up: q(v) = s₁ x² + s₂ y². Shows the "unfold then ring" pattern. -/
 theorem q_eq (s₁ s₂ : ℝ) (v : Vec) : q s₁ s₂ v = s₁ * v.x ^ 2 + s₂ * v.y ^ 2 := by
-  sorry
+  unfold q B
+  ring
 
 /-! ## [B] The one identity that explains everything -/
 
@@ -35,7 +36,8 @@ theorem q_eq (s₁ s₂ : ℝ) (v : Vec) : q s₁ s₂ v = s₁ * v.x ^ 2 + s₂
 theorem lagrange (s₁ s₂ : ℝ) (u v : Vec) :
     q s₁ s₂ u * q s₁ s₂ v - (B s₁ s₂ u v) ^ 2
       = s₁ * s₂ * (u.x * v.y - u.y * v.x) ^ 2 := by
-  sorry
+  unfold q B
+  ring
 
 /-! ## [C] The sign of s₁·s₂ decides the direction of the inequality -/
 
@@ -45,8 +47,8 @@ theorem cauchy_schwarz_definite (s₁ s₂ : ℝ) (h : 0 ≤ s₁ * s₂) (u v :
   have key := lagrange s₁ s₂ u v
   have sq : 0 ≤ (u.x * v.y - u.y * v.x) ^ 2 := sq_nonneg _
   have gap : 0 ≤ s₁ * s₂ * (u.x * v.y - u.y * v.x) ^ 2 := by
-    sorry
-  sorry
+    apply mul_nonneg h sq
+  linarith
 
 /-- Indefinite signature (s₁ s₂ ≤ 0): the inequality REVERSES.
     Same proof shape as above, one sign flipped. -/
@@ -55,8 +57,8 @@ theorem reverse_indefinite (s₁ s₂ : ℝ) (h : s₁ * s₂ ≤ 0) (u v : Vec)
   have key := lagrange s₁ s₂ u v
   have sq : 0 ≤ (u.x * v.y - u.y * v.x) ^ 2 := sq_nonneg _
   have gap : s₁ * s₂ * (u.x * v.y - u.y * v.x) ^ 2 ≤ 0 := by
-    sorry
-  sorry
+    apply mul_nonpos_of_nonpos_of_nonneg h sq
+  linarith
 
 /-! ## [D] Close the loop with the notebook's surprise -/
 
@@ -80,11 +82,13 @@ theorem ortho_to_timelike_nonpos_minkowski (u v : Vec)
     (hu : 0 < q 1 (-1) u)
     (horth : B 1 (-1) u v = 0) :
     q 1 (-1) v ≤ 0 := by
-  have hrev : q 1 (-1) u * q 1 (-1) v ≤ (B 1 (-1) u v) ^ 2 :=
-    sorry
+  have hrev : q 1 (-1) u * q 1 (-1) v ≤ (B 1 (-1) u v) ^ 2 := by
+    apply reverse_indefinite
+    norm_num
   sorry
 
-/-- THE TARGET (hook of the video): orthogonal to timelike ⟹ spacelike, if non-null. -/
+/-- THE TARGET: orthogonal to timelike
+⟹ spacelike, if non-null. -/
 theorem ortho_to_timelike_spacelike_minkowski (u v : Vec)
     (hu : 0 < q 1 (-1) u)
     (horth : B 1 (-1) u v = 0)

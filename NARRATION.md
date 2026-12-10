@@ -90,7 +90,7 @@ So the signs of the squares aren't the whole story. Something else is deciding.
 
 Think about what two vectors actually span: a plane. Inside it, every vector has a square, positive, negative, or zero.
 
-In some planes, every nonzero vector has a positive square. Distance behaves like ordinary geometry.
+In some planes, every nonzero vector has a same sign square. Distance behaves like ordinary geometry.
 
 In others, the squares come in both signs. Walk from a vector with a positive square toward one with a negative square, and you must cross a direction where the square is exactly zero. Those are the directions of light. In a plane they are just two lines, crossing at the origin.
 

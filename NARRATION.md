@@ -30,7 +30,7 @@ And the sign of the interval is everything. Positive: a clock could travel from 
 
 Pick one of them, and look at their *now*: every event, near or far, happening at the same moment for them.
 
-Can two events in that now cause each other? No. They happen at the same moment, so nothing has time to travel between them.
+Can two events in one now cause each other? No. They happen at the same moment, so nothing has time to travel between them.
 
 So we get a rule. Take any two events in anyone's now. The interval between them must be negative.
 
@@ -100,23 +100,23 @@ A guess. The inequality reverses exactly when the plane contains a direction of 
 
 ## 6. One identity
 
-Let's ask for the exact gap: the product of the squares, minus the dot product squared.
+Call the product of the squares, minus the dot product squared, the gap. What is it exactly?
 
-In a plane, with two coordinates and a sign attached to each, expand everything out and a pattern appears. The gap is a sign times a perfect square.
+Start in ordinary space, and watch it happen. Lay the first vector flat, with length a. The second vector has length b. Rotate it, and its tip travels around a circle of radius b. Two things matter about the tip: its shadow on the first vector, and its height above.
 
-Start in ordinary space, and watch it happen. Two vectors at right angles span a rectangle. Fix one side and tilt the other. The rectangle squeezes into a parallelogram. Its area is a lower band of the old rectangle, so area is lost.
+Now multiply every length by a. The shadow becomes the dot product. The height becomes the area of the parallelogram. And the circle grows to radius a times b: the square root of the product of the squares.
 
-Now look at the tilted side. It rises, and it overhangs. Rise, overhang, and the side itself form a right triangle. Scale the triangle by the length of the fixed side, and the three sides become three areas: the parallelogram, the dot product, and the full rectangle.
+So the dot product and the area are the two coordinates of a point on a circle. Pythagoras: dot product squared, plus area squared, equals the product of the squares. Move the dot product to the other side, and the gap is the parallelogram's area, squared.
 
-Pythagoras. Draw a square on each. The big square is the product of the two squares. One small square is the dot product, squared. The other is the gap: the parallelogram's area, squared. The identity, drawn.
+Now take a plane with a direction of light. Same recipe: the dot product, and the area. But the identity changes sign. The dot product squared, minus the area squared, equals the product of the squares. The point no longer goes around a circle. It slides along a hyperbola.
 
-The sign is the product of the two signs of the plane. In ordinary space, plus.
+One identity, true in every signature: the gap is a sign times the parallelogram's area, squared. Positive in ordinary space. Negative here.
 
-Done. One identity, true in every signature at once.
+[SHOW: Euclidean panel: the first vector horizontal, the second rotating with its tip on a circle; drop the tip's shadow on the first vector and its height above it. Stretch the picture by the first vector's length: the shadow becomes a rectangle labelled "dot product" (base |u|), the height becomes the parallelogram labelled "area" (shear it onto a rectangle of the same base). Second panel: axes (dot product, area); the point moves on a circle of radius |u||v|, with the Pythagoras triangle drawn from the origin. Then the plane with a direction of light: same two axes, the point now moves on a hyperbola x² − y² = u²v². Colour the sign factor separately. This scene returns in beat 9.]
 
-[SHOW: two perpendicular vectors and the rectangle they span, area labelled. Fix the first vector as the base and tilt the second, keeping its length: the rectangle squeezes into a parallelogram. Shade the band of the original rectangle beneath the parallelogram's top edge, and shear the parallelogram onto it to show the two areas are equal. Then mark the tilted side's rise h and overhang d, forming a right triangle; scale it by the base length so the sides become the parallelogram area, the dot product, and the rectangle area. Draw a square on each side: big square = product of the squares, small squares = gap and dot product squared. Colour the sign factor separately. Keep this scene: it returns in beat 9, where the dot product square becomes the biggest square.]
+[TRY IT: the notebook. Multiply two random vectors in `euclidean`, then in `sta`; read off the scalar part and the bivector part; plot (scalar, bivector) for many random second vectors and watch a circle appear, then a hyperbola.]
 
-And the sign carries everything. If the product of signs is positive, the gap is positive: the ordinary inequality. If negative, the gap is negative: reversed, and the dot product's square becomes the biggest of the three.
+And the sign carries everything. On the circle, the dot product can never go beyond the radius: the ordinary inequality. On the hyperbola, the dot product squared is always at least the product of the squares: reversed.
 
 Is the identity right? You don't have to take my word for it. A proof assistant checks it in one line: unfold the definitions, then let a computer settle the algebra.
 
@@ -146,11 +146,13 @@ Our proof lived in a plane. Two coordinates. Spacetime has four. Does the proof 
 
 The quantities in the inequality only involve two vectors, and two vectors always live in a plane. So can we always shrink the problem down to the plane?
 
-Take the second vector, and subtract whatever part of it points along the first. What remains is orthogonal to the first. Now the two of them form a set of axes for the plane, and in those axes the gap is simply the square of the first vector times the square of the remainder.
+Take the second vector, and subtract whatever part of it points along the first. What remains is orthogonal to the first. Now the two of them form a set of axes for the plane, and in those axes the gap, or the parallelogram's area squared, is simply the square of the first vector times the square of the remainder.
 
-[SHOW: v decomposed into a part along u and a part orthogonal to u; the plane spanned by u and v highlighted inside a higher-dimensional picture.]
+[SHOW: v decomposed into a part along u and a part orthogonal to u; the parallelogram of u and v shears into the rectangle of u and the remainder, same area; the plane spanned by u and v highlighted inside a higher-dimensional picture.]
 
-So what's left to show: the remainder does not point forward. Here the single dimension of time matters. Orthogonality says the time parts multiply to equal the dot product of the space parts. And in ordinary space, Cauchy–Schwarz holds. Put those together, and the remainder has no room to point forward in time.
+So what's left to show: the remainder does not point forward. Here sizes matter, and so does the single dimension of time. Split every vector into a time part and a space part. Orthogonal means the time parts, multiplied, match the space parts, dotted. And in ordinary space, Cauchy–Schwarz limits how big that can be. Put those together, and the remainder has no room to point forward.
+
+[SHOW: the split as equations, one line per spoken phrase. u = (t, x), w = (s, y). Orthogonal: ts − x·y = 0, so ts = x·y. Cauchy–Schwarz: x·y ≤ |x||y|. Forward-pointing u: |x| < t. Chain: ts ≤ |x||y| < t|y|, so s < |y|, so w² = s² − |y|² < 0. Colour time parts and space parts differently throughout.]
 
 [SHOW: Lean, brief: the reduction as three statements, in any number of space dimensions.]
 
@@ -168,15 +170,23 @@ Let's draw it. Time going up, space going sideways, and the paths of light at fo
 
 [SHOW: the light cone, with a vector u drawn inside it.]
 
-Now, in ordinary geometry, "orthogonal" means a right angle: you rotate the vector by ninety degrees. Here, rotate it by ninety degrees and you get nonsense. The orthogonal vector is something else entirely.
+Now, in ordinary geometry, "orthogonal" means a right angle: you rotate the vector by ninety degrees. In spacetime, orthogonal can be as sharp as can be.
 
-The mirror image. Reflect u across the edge of the cone, and you've found the vector orthogonal to it.
+Why? Give u a time part a and a space part b. Now swap them: time part b, space part a. The dot product is a times b, minus b times a. Zero. So the swapped vector is orthogonal to u.
+
+And swapping time with space is exactly a reflection across the path of light. Reflect u across the edge of the cone, and the mirror image spans everything orthogonal to u: in this plane, a whole line.
+
+And it has to be this cone. Tilt the mirror, and the picture falls apart.
+
+[SHOW: u = (a, b) and its swap (b, a) as coordinates; the dot product a·b − b·a = 0 written out; then the swap drawn as a reflection across the 45° line.]
 
 [SHOW: the mirror animation: u moves, and its mirror image moves with it, crossing from inside to outside. When u approaches the cone, its mirror closes in from the other side. On the cone itself, u and its mirror coincide.]
 
+[SHOW: the same animation lifted from 2D to 3D (time up, two space directions). Start with the flat picture in the (x, t) plane: u, the light line, and u's mirror image. Point out the Euclidean fact: the light line bisects the angle between u and its mirror image. Now add the third direction, y, sticking out of the page: it is perpendicular to the whole plane, so orthogonal to u. The mirror image and y span a flat plane through the origin: everything orthogonal to u. Spin the light lines around the time axis to reveal the cone, and keep the orange surface fixed. In that plane draw the unit circle (red), centred at the origin. Tilt u: the picture in the (x, t) plane tilts, the plane tilts with it, the circle becomes an ellipse still centred at the origin, and its shadow on the lab's space plane (dashed) stretches along the motion. The plane is a subspace, so it never enters the cone. Then show the cone is not arbitrary. Put u back on the time axis and mirror it across every generator of the cone, all the way around: at exactly 45° the mirror images form a circle through the origin, a flat plane, a subspace. Now slide the cone steeper or shallower: the circle lifts off the origin, and the rays through it sweep out a cone, no longer a subspace. Boost the picture: the circle becomes an ellipse, the cone an elliptic cone. Only the true light cone gives a plane. Push u toward the cone: the ellipse stretches without limit, the plane closes onto the cone and touches it along one light line. Intended as the picture behind "a light ray is orthogonal to itself" in beat 10. Prototypes: the two 3D cells in the notebook before section 5d.]
+
 The whole reason, right there. A mirror swaps inside and outside. Inside the cone is forward in time. Outside is sideways. So whatever is orthogonal to a forward-pointing vector must be sideways.
 
-And the picture tells you more. In ordinary space the dot product is a cosine: zero is possible, a right angle. For two vectors inside the cone, the dot product is a hyperbolic cosine, never smaller than one: the longest side of the triangle from before. It can never be zero. No right angle fits inside the cone.
+And the picture tells you more. In ordinary space the dot product is a cosine: zero is possible, a right angle. For two vectors inside the cone, the dot product is a hyperbolic cosine, never smaller than one. Remember the hyperbola: its branch never reaches zero. No right angle fits inside the cone.
 
 And a vector exactly on the cone is its own mirror image, so orthogonal to itself.
 
@@ -210,7 +220,7 @@ For when the narration is settled. One scene per beat, so each can be rendered a
 | 6 | One identity | the identity, the sign factor highlighted |
 | 7 | Sign flip | the proof chain, line by line |
 | 8 | But wait | decomposition of v; the plane inside a larger space |
-| 9 | The reason | **the mirror animation** (the one scene worth the most time) |
+| 9 | The reason | **the mirror animation** (the one scene worth the most time): 2D reflection first, then spun into 3D, where the mirror line becomes a tilted plane outside the cone |
 | 10 | Your turn | observer from the recipe; end card |
 
 Captured screen clips (not manim): notebook hook cell, Lean `lagrange` line, Lean plane-reduction.

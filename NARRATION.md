@@ -172,7 +172,7 @@ Let's draw it. Time going up, space going sideways, and the paths of light at fo
 
 Now, in ordinary geometry, "orthogonal" means a right angle: you rotate the vector by ninety degrees. In spacetime, orthogonal can be as sharp as can be.
 
-Why? Give u a time part a and a space part b. Now swap them: time part b, space part a. The dot product is a times b, minus b times a. Zero. So the swapped vector is orthogonal to u.
+Why? Draw one observer's axes: time up, space sideways. Along them, u has a time part a and a space part b. Now swap them: time part b, space part a. The dot product is a times b, minus b times a. Zero. So the swapped vector is orthogonal to u.
 
 And swapping time with space is exactly a reflection across the path of light. Reflect u across the edge of the cone, and the mirror image spans everything orthogonal to u: in this plane, a whole line.
 
@@ -182,7 +182,7 @@ And it has to be this cone. Tilt the mirror, and the picture falls apart.
 
 [SHOW: the mirror animation: u moves, and its mirror image moves with it, crossing from inside to outside. When u approaches the cone, its mirror closes in from the other side. On the cone itself, u and its mirror coincide.]
 
-[SHOW: the same animation lifted from 2D to 3D (time up, two space directions). Start with the flat picture in the (x, t) plane: u, the light line, and u's mirror image. Point out the Euclidean fact: the light line bisects the angle between u and its mirror image. Now add the third direction, y, sticking out of the page: it is perpendicular to the whole plane, so orthogonal to u. The mirror image and y span a flat plane through the origin: everything orthogonal to u. Spin the light lines around the time axis to reveal the cone, and keep the orange surface fixed. In that plane draw the unit circle (red), centred at the origin. Tilt u: the picture in the (x, t) plane tilts, the plane tilts with it, the circle becomes an ellipse still centred at the origin, and its shadow on the lab's space plane (dashed) stretches along the motion. The plane is a subspace, so it never enters the cone. Then show the cone is not arbitrary. Put u back on the time axis and mirror it across every generator of the cone, all the way around: at exactly 45° the mirror images form a circle through the origin, a flat plane, a subspace. Now slide the cone steeper or shallower: the circle lifts off the origin, and the rays through it sweep out a cone, no longer a subspace. Boost the picture: the circle becomes an ellipse, the cone an elliptic cone. Only the true light cone gives a plane. Push u toward the cone: the ellipse stretches without limit, the plane closes onto the cone and touches it along one light line. Intended as the picture behind "a light ray is orthogonal to itself" in beat 10. Prototypes: the two 3D cells in the notebook before section 5d.]
+[SHOW: the same animation lifted from 2D to 3D (time up, two space directions). Start with the flat picture in the (x, t) plane: u, the light line, and u's mirror image. Point out the Euclidean fact: the light line bisects the angle between u and its mirror image. Now add the third direction, y, sticking out of the page: it is perpendicular to the whole plane, so orthogonal to u. The mirror image and y span a flat plane through the origin: everything orthogonal to u. Spin the light lines around the time axis to reveal the cone, and keep the orange surface fixed. In that plane draw the unit circle (red), centred at the origin. Tilt u inside the cone, still in the same frame: the plane tilts with it, the circle becomes an ellipse still centred at the origin, and its shadow on the space plane (dashed) stretches along the tilt. The plane is a subspace, so it never enters the cone. Then show the cone is not arbitrary. Put u back on the time axis and mirror it across every generator of the cone, all the way around: at exactly 45° the mirror images form a circle through the origin, a flat plane, a subspace. Now slide the cone steeper or shallower: the circle lifts off the origin, and the rays through it sweep out a cone, no longer a subspace. Only the true light cone gives a plane. Push u toward the cone: the ellipse stretches without limit, the plane closes onto the cone and touches it along one light line. Intended as the picture behind "a light ray is orthogonal to itself" in beat 10. Everything stays in one observer's axes: changing the time and space split, a boost, is a separate topic. Prototypes: the 3D cells in the notebook before section 5d.]
 
 The whole reason, right there. A mirror swaps inside and outside. Inside the cone is forward in time. Outside is sideways. So whatever is orthogonal to a forward-pointing vector must be sideways.
 
@@ -200,9 +200,13 @@ Such observers should exist, and a recipe finds them: you travel in the directio
 
 [TRY IT: the last cell of the notebook builds that observer. Then try to find a second one.]
 
+A loose end. We drew one observer's axes: time up, space sideways. Another observer, moving, splits time from space differently. Their axes tilt. Does the mirror survive? Does the cone stay put? Worth asking yourself before moving on.
+
+[TRY IT: pause and think about it. For a good introduction to the boost, see https://www.youtube.com/watch?v=e7aIVSVc8cI (linked in the description).]
+
 One more question. A light ray is orthogonal to itself. So what does everything orthogonal to a light ray look like, in four dimensions? Not a space. Not a time. Something in between.
 
-[SHOW: end card: links to the notebook and the Lean files.]
+[SHOW: end card: links to the notebook and the Lean files, and to the boost video: https://www.youtube.com/watch?v=e7aIVSVc8cI]
 
 ---
 
@@ -220,7 +224,7 @@ For when the narration is settled. One scene per beat, so each can be rendered a
 | 6 | One identity | the identity, the sign factor highlighted |
 | 7 | Sign flip | the proof chain, line by line |
 | 8 | But wait | decomposition of v; the plane inside a larger space |
-| 9 | The reason | **the mirror animation** (the one scene worth the most time): 2D reflection first, then spun into 3D, where the mirror line becomes a tilted plane outside the cone |
+| 9 | The reason | **the mirror animation** (the one scene worth the most time): 2D reflection first, then spun into 3D, where the mirror line becomes a plane, tilting with u, outside the cone |
 | 10 | Your turn | observer from the recipe; end card |
 
 Captured screen clips (not manim): notebook hook cell, Lean `lagrange` line, Lean plane-reduction.

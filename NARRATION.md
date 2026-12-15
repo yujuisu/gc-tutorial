@@ -14,7 +14,7 @@ Both are notes, not spoken.
 
 Two people look at the same pair of events. A flash of light here, and a flash over there.
 
-One of them says: those happened three seconds apart. The other says: no, five. One says they were a thousand kilometres apart. The other says: closer to two thousand.
+One of them says: those happened three seconds apart. The other says: no, five. One says they happened in the same place. The other says: no, four light-seconds apart, as far as light travels in four seconds.
 
 Neither of them is wrong. Turns out, not everyone agrees on time and distance.
 
@@ -182,11 +182,27 @@ And it has to be this cone. Tilt the mirror, and the picture falls apart.
 
 [SHOW: the mirror animation: u moves, and its mirror image moves with it, crossing from inside to outside. When u approaches the cone, its mirror closes in from the other side. On the cone itself, u and its mirror coincide.]
 
-[SHOW: the same animation lifted from 2D to 3D (time up, two space directions). Start with the flat picture in the (x, t) plane: u, the light line, and u's mirror image. Point out the Euclidean fact: the light line bisects the angle between u and its mirror image. Now add the third direction, y, sticking out of the page: it is perpendicular to the whole plane, so orthogonal to u. The mirror image and y span a flat plane through the origin: everything orthogonal to u. Spin the light lines around the time axis to reveal the cone, and keep the orange surface fixed. In that plane draw the unit circle (red), centred at the origin. Tilt u inside the cone, still in the same frame: the plane tilts with it, the circle becomes an ellipse still centred at the origin, and its shadow on the space plane (dashed) stretches along the tilt. The plane is a subspace, so it never enters the cone. Then show the cone is not arbitrary. Put u back on the time axis and mirror it across every generator of the cone, all the way around: at exactly 45° the mirror images form a circle through the origin, a flat plane, a subspace. Now slide the cone steeper or shallower: the circle lifts off the origin, and the rays through it sweep out a cone, no longer a subspace. Only the true light cone gives a plane. Push u toward the cone: the ellipse stretches without limit, the plane closes onto the cone and touches it along one light line. Intended as the picture behind "a light ray is orthogonal to itself" in beat 10. Everything stays in one observer's axes: changing the time and space split, a boost, is a separate topic. Prototypes: the 3D cells in the notebook before section 5d.]
-
 The whole reason, right there. A mirror swaps inside and outside. Inside the cone is forward in time. Outside is sideways. So whatever is orthogonal to a forward-pointing vector must be sideways.
 
 And the picture tells you more. In ordinary space the dot product is a cosine: zero is possible, a right angle. For two vectors inside the cone, the dot product is a hyperbolic cosine, never smaller than one. Remember the hyperbola: its branch never reaches zero. No right angle fits inside the cone.
+
+Let's lift the picture into three dimensions.
+
+Start flat: u, the path of light, and u's mirror image. The path of light sits exactly halfway between them, wherever u points.
+
+Now add a second direction of space, out of the page. It's at right angles to the whole page, so it's orthogonal to u.
+
+The mirror image and this new direction span a plane: everything orthogonal to u.
+
+Spin the paths of light around the time axis, and they sweep out the light cone.
+
+Draw a circle in the plane. Now tilt u. The plane tilts with it, the circle stretches into an ellipse, but the plane never enters the cone.
+
+And the cone isn't arbitrary. Put u back upright, and mirror it across every line of the cone. The mirror images land on a circle in our plane. Make the cone steeper or shallower, and the circle lifts away. The directions through it form a cone, not a plane.
+
+Last, push u toward the edge of the cone. The plane closes in, until it touches the cone along a single path of light.
+
+[SHOW: the same animation lifted from 2D to 3D (time up, two space directions). Start with the flat picture in the (x, t) plane: u, the light line, and u's mirror image. Point out the Euclidean fact: the light line bisects the angle between u and its mirror image. Now add the third direction, y, sticking out of the page: it is perpendicular to the whole plane, so orthogonal to u. The mirror image and y span a flat plane through the origin: everything orthogonal to u. Spin the light lines around the time axis to reveal the cone, and keep the orange surface fixed. In that plane draw the unit circle (red), centred at the origin. Tilt u inside the cone, still in the same frame: the plane tilts with it, the circle becomes an ellipse still centred at the origin, and its shadow on the space plane (dashed) stretches along the tilt. The plane is a subspace, so it never enters the cone. Then show the cone is not arbitrary. Put u back on the time axis and mirror it across every generator of the cone, all the way around: at exactly 45° the mirror images form a circle through the origin, a flat plane, a subspace. Now slide the cone steeper or shallower: the circle lifts off the origin, and the rays through it sweep out a cone, no longer a subspace. Only the true light cone gives a plane. Push u toward the cone: the ellipse stretches without limit, the plane closes onto the cone and touches it along one light line. Intended as the picture behind "a light ray is orthogonal to itself" in beat 10. Everything stays in one observer's axes: changing the time and space split, a boost, is a separate topic. Prototypes: the 3D cells in the notebook before section 5d.]
 
 And a vector exactly on the cone is its own mirror image, so orthogonal to itself.
 

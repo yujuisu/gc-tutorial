@@ -108,7 +108,15 @@ Now multiply every length by a. The shadow becomes the dot product. The height b
 
 So the dot product and the area are the two coordinates of a point on a circle. Pythagoras: dot product squared, plus area squared, equals the product of the squares. Move the dot product to the other side, and the gap is the parallelogram's area, squared.
 
-Now take a plane with a direction of light. Same recipe: the dot product, and the area. But the identity changes sign. The dot product squared, minus the area squared, equals the product of the squares. The point no longer goes around a circle. It slides along a hyperbola.
+Now take a plane with a direction of light. Same recipe: the dot product, and the area. But the identity changes sign.
+
+Here's where the sign comes from. Multiply the two vectors with the geometric product: u v is the dot product plus the wedge, u wedge v, whose size is the area. Swap the order, and the wedge flips sign. Now multiply u v by v u. On one side, v times v is just v squared, so we get u squared times v squared. On the other, the dot product squared, minus the wedge squared.
+
+So everything hangs on the square of the wedge. In ordinary space it is minus the area squared: the wedge turns vectors like a rotation, and rotations trace circles. In a plane with light it is plus the area squared: a hyperbolic rotation, and those trace hyperbolas.
+
+[SHOW: uv = u·v + u∧v, then vu = u·v − u∧v, then uv·vu = u²v² = (u·v)² − (u∧v)². Two rows: ordinary space, (u∧v)² = −area², a small circle; plane with light, (u∧v)² = +area², a small hyperbola.]
+
+The dot product squared, minus the area squared, equals the product of the squares. The point no longer goes around a circle. It slides along a hyperbola.
 
 One identity, true in every signature: the gap is a sign times the parallelogram's area, squared. Positive in ordinary space. Negative here.
 

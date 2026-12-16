@@ -4,8 +4,10 @@ Durations come from, in order of priority:
   1. timing_overrides.json  "cues": {"b09.s03": {"duration": 4.2}}
   2. audio/<cue id>.wav     measured with ffprobe (your recording)
   3. an estimate            words / WORDS_PER_SEC
-then are scaled by the global "pace" and followed by a pause
-("pause_after" per cue, else the sentence / paragraph default).
+then are scaled by the global "pace" and followed by a pause: "pause_after" per cue, else
+the recorded pause (audio/alignment.json) clamped to "sentence_pause" / "paragraph_pause",
+else the sentence / paragraph default. With recorded audio keep "pace" at 1.0 and use
+"speech_tempo" (applied to the audio itself by align_audio.py --tempo-only).
 
 Run:  python video/cues.py      (prints the per-beat runtime table)
 """
@@ -85,6 +87,15 @@ def audio_duration(cue_id):
     return None, None
 
 
+def natural_gaps():
+    """Pause the speaker left after each cue, from audio/alignment.json (align_audio.py)."""
+    f = AUDIO_DIR / "alignment.json"
+    if not f.exists():
+        return {}
+    rep = json.loads(f.read_text(encoding="utf-8"))
+    return {c["id"]: c["gap_after"] for b in rep.values() for c in b["cues"] if c.get("gap_after") is not None}
+
+
 def load_overrides():
     if OVERRIDES.exists():
         return json.loads(OVERRIDES.read_text(encoding="utf-8") or "{}")
@@ -95,6 +106,12 @@ def build_cues(path=NARRATION):
     ov = load_overrides()
     pace = float(ov.get("pace", 1.0))
     per_cue = ov.get("cues", {})
+    gaps = natural_gaps()
+    tempo = float(ov.get("speech_tempo", 1.0))
+    tf = AUDIO_DIR / "tempo.json"           # per-cue factors written by align_audio.py
+    tempos = {k: v["tempo"] for k, v in json.loads(tf.read_text()).items()} if tf.exists() else {}
+    s_lo, s_hi = ov.get("sentence_pause", [0.3, 0.6])
+    p_lo, p_hi = ov.get("paragraph_pause", [0.6, 0.95])
     cues = []
     for b in parse_narration(path):
         n = 0
@@ -111,7 +128,12 @@ def build_cues(path=NARRATION):
                 if "duration" in o:
                     dur, source = float(o["duration"]), "override"
                 last = j == len(para) - 1
-                pause = o.get("pause_after", PARAGRAPH_PAUSE if last else SENTENCE_PAUSE)
+                if cid in gaps and audio:   # the recorded pause, sped up with the speech, then clamped
+                    lo, hi = (p_lo, p_hi) if last else (s_lo, s_hi)
+                    default = min(max(gaps[cid] / tempos.get(cid, tempo), lo), hi)
+                else:
+                    default = PARAGRAPH_PAUSE if last else SENTENCE_PAUSE
+                pause = o.get("pause_after", default)
                 cues.append({
                     "id": cid, "beat": b["beat"], "beat_title": b["title"],
                     "text": sent, "words": words,

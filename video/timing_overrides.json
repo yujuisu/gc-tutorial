@@ -1,4 +1,313 @@
 {
+ "stretch_engine": "atempo",
  "pace": 1.0,
- "cues": {}
+ "speech_tempo": 1.0,
+ "auto_tempo": {
+  "styles": {
+   "conceptual": 165,
+   "derivation": 145,
+   "visual": 145
+  },
+  "beat_style": {
+   "1": "conceptual",
+   "2": "conceptual",
+   "3": "conceptual",
+   "4": "derivation",
+   "5": "visual",
+   "6": "derivation",
+   "7": "derivation",
+   "8": "derivation",
+   "9": "visual",
+   "10": "conceptual"
+  },
+  "target_wpm": 150,
+  "keep": 0.4,
+  "range": [
+   0.92,
+   1.3
+  ],
+  "min_words": 5
+ },
+ "inner_pause": [
+  0.45,
+  0.35
+ ],
+ "sentence_pause": [
+  0.3,
+  0.6
+ ],
+ "paragraph_pause": [
+  0.6,
+  0.95
+ ],
+ "cues": {
+  "b04.s01": {
+   "style": "conceptual"
+  },
+  "b04.s04": {
+   "style": "conceptual"
+  },
+  "b04.s07": {
+   "style": "conceptual"
+  },
+  "b04.s08": {
+   "style": "conceptual"
+  },
+  "b04.s10": {
+   "style": "conceptual"
+  },
+  "b04.s11": {
+   "style": "conceptual"
+  },
+  "b04.s14": {
+   "style": "conceptual"
+  },
+  "b04.s15": {
+   "style": "conceptual"
+  },
+  "b04.s16": {
+   "style": "conceptual"
+  },
+  "b04.s17": {
+   "style": "conceptual"
+  },
+  "b05.s01": {
+   "style": "conceptual"
+  },
+  "b05.s02": {
+   "style": "conceptual"
+  },
+  "b05.s03": {
+   "style": "conceptual"
+  },
+  "b05.s04": {
+   "style": "conceptual"
+  },
+  "b05.s05": {
+   "style": "conceptual"
+  },
+  "b05.s06": {
+   "style": "conceptual"
+  },
+  "b05.s07": {
+   "style": "conceptual"
+  },
+  "b05.s08": {
+   "style": "conceptual"
+  },
+  "b05.s09": {
+   "style": "conceptual"
+  },
+  "b05.s10": {
+   "style": "conceptual"
+  },
+  "b05.s11": {
+   "style": "conceptual"
+  },
+  "b05.s12": {
+   "style": "conceptual"
+  },
+  "b05.s15": {
+   "style": "conceptual"
+  },
+  "b05.s16": {
+   "style": "conceptual"
+  },
+  "b05.s17": {
+   "style": "conceptual"
+  },
+  "b05.s18": {
+   "style": "conceptual"
+  },
+  "b05.s19": {
+   "style": "conceptual"
+  },
+  "b05.s20": {
+   "style": "conceptual"
+  },
+  "b05.s23": {
+   "style": "conceptual"
+  },
+  "b05.s24": {
+   "style": "conceptual"
+  },
+  "b05.s28": {
+   "style": "conceptual"
+  },
+  "b05.s29": {
+   "style": "conceptual"
+  },
+  "b05.s31": {
+   "style": "conceptual"
+  },
+  "b05.s33": {
+   "style": "conceptual"
+  },
+  "b05.s35": {
+   "style": "conceptual"
+  },
+  "b06.s02": {
+   "style": "conceptual"
+  },
+  "b06.s03": {
+   "style": "conceptual"
+  },
+  "b06.s15": {
+   "style": "conceptual"
+  },
+  "b06.s17": {
+   "style": "conceptual"
+  },
+  "b06.s18": {
+   "style": "conceptual"
+  },
+  "b06.s24": {
+   "style": "conceptual"
+  },
+  "b06.s28": {
+   "style": "conceptual"
+  },
+  "b06.s29": {
+   "style": "conceptual"
+  },
+  "b06.s31": {
+   "style": "conceptual"
+  },
+  "b06.s32": {
+   "style": "conceptual"
+  },
+  "b06.s33": {
+   "style": "conceptual"
+  },
+  "b06.s36": {
+   "style": "conceptual"
+  },
+  "b06.s37": {
+   "style": "conceptual"
+  },
+  "b07.s01": {
+   "style": "conceptual"
+  },
+  "b07.s02": {
+   "style": "conceptual"
+  },
+  "b07.s03": {
+   "style": "conceptual"
+  },
+  "b07.s07": {
+   "style": "conceptual"
+  },
+  "b07.s10": {
+   "style": "conceptual"
+  },
+  "b08.s01": {
+   "style": "conceptual"
+  },
+  "b08.s02": {
+   "style": "conceptual"
+  },
+  "b08.s03": {
+   "style": "conceptual"
+  },
+  "b08.s04": {
+   "style": "conceptual"
+  },
+  "b08.s05": {
+   "style": "conceptual"
+  },
+  "b08.s07": {
+   "style": "conceptual"
+  },
+  "b08.s11": {
+   "style": "conceptual"
+  },
+  "b08.s12": {
+   "style": "conceptual"
+  },
+  "b09.s01": {
+   "style": "conceptual"
+  },
+  "b09.s02": {
+   "style": "conceptual"
+  },
+  "b09.s03": {
+   "style": "conceptual"
+  },
+  "b09.s04": {
+   "style": "conceptual"
+  },
+  "b09.s05": {
+   "style": "conceptual"
+  },
+  "b09.s06": {
+   "style": "conceptual"
+  },
+  "b09.s07": {
+   "style": "conceptual"
+  },
+  "b09.s08": {
+   "style": "conceptual"
+  },
+  "b09.s10": {
+   "style": "conceptual"
+  },
+  "b09.s11": {
+   "style": "conceptual"
+  },
+  "b09.s13": {
+   "style": "conceptual"
+  },
+  "b09.s14": {
+   "style": "conceptual"
+  },
+  "b09.s19": {
+   "style": "conceptual"
+  },
+  "b09.s20": {
+   "style": "conceptual"
+  },
+  "b09.s23": {
+   "style": "conceptual"
+  },
+  "b09.s24": {
+   "style": "conceptual"
+  },
+  "b09.s25": {
+   "style": "conceptual"
+  },
+  "b09.s30": {
+   "style": "conceptual"
+  },
+  "b09.s34": {
+   "style": "conceptual"
+  },
+  "b09.s35": {
+   "style": "conceptual"
+  },
+  "b09.s42": {
+   "style": "conceptual"
+  },
+  "b09.s43": {
+   "style": "conceptual"
+  },
+  "b09.s45": {
+   "style": "conceptual"
+  },
+  "b09.s50": {
+   "style": "conceptual"
+  },
+  "b09.s53": {
+   "style": "conceptual"
+  },
+  "b09.s54": {
+   "style": "conceptual"
+  },
+  "b09.s55": {
+   "style": "conceptual"
+  },
+  "b09.s56": {
+   "style": "conceptual"
+  }
+ },
+ "_note": "beat_style sets each beat's pace; cues marked style=conceptual are the easy framing sentences inside derivation/visual beats (165 wpm instead of 145)"
 }

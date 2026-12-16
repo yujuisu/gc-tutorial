@@ -119,7 +119,8 @@ class NarratedMixin:
     # -- timing ---------------------------------------------------------------
     def _speak(self, cue, at):
         self._log.append({"id": cue["id"], "start": round(at, 3),
-                          "end": round(at + cue["speech"], 3), "text": cue["text"]})
+                          "end": round(at + cue["speech"], 3), "text": cue["text"],
+                          "audio": cue.get("audio")})   # build.py lays the lossless file here
         if cue.get("audio"):
             self.add_sound(cue["audio"], time_offset=at - self.renderer.time)
 

@@ -230,7 +230,7 @@ A loose end. We drew one observer's axes: time up, space sideways. Another obser
 
 One more question. A light ray is orthogonal to itself. So what does everything orthogonal to a light ray look like, in four dimensions? Not a space. Not a time. Something in between.
 
-[SHOW: end card: links to the notebook and the Lean files, and to the boost video: https://www.youtube.com/watch?v=e7aIVSVc8cI]
+[SHOW: credit card: "Animated with" the Manim Community logo, manim.community. Links to the notebook, the Lean files and the boost video (https://www.youtube.com/watch?v=e7aIVSVc8cI) go in the video description, not on screen.]
 
 ---
 

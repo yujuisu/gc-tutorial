@@ -1,4 +1,4 @@
-"""Beat 10, "Your turn": the converse recipe, the loose end (boosts), the null question, the end card.
+"""Beat 10, "Your turn": the converse recipe, the loose end (boosts), the null question, the Manim credit.
 
 Scenes:
   RecipeObserver  s01-s06  any now is sideways; turned around: two events out of causal reach, and the
@@ -7,7 +7,7 @@ Scenes:
   LooseEnds       s07-s13  one observer's axes; a moving observer's axes tilt; does the mirror survive,
                            does the cone stay put? (questions only)
   NullQuestion    s14-s19  3D: a light ray on the cone, everything orthogonal to it: the plane t = x,
-                           tangent to the cone along the ray: not a space, not a time; then the end card
+                           tangent to the cone along the ray: not a space, not a time; then the Manim credit
 """
 
 import sys
@@ -24,7 +24,6 @@ from narrated import NarratedScene, NarratedThreeDScene
 
 U, NOW, LIGHT = S.U_COLOR, S.MIRROR_COLOR, S.LIGHT_COLOR
 X_TEXT = 0.6
-BOOST_VIDEO = "youtube.com/watch?v=e7aIVSVc8cI"
 
 
 def flash(point, color=WHITE, size=0.2):
@@ -138,7 +137,7 @@ class LooseEnds(NarratedScene):
 class NullQuestion(NarratedThreeDScene):
     beat, first, last = 10, "One more question", None
     E = 2.3
-    END_CARD = 6.0          # seconds the end card stays after the last sentence
+    END_CARD = 5.0          # seconds the credit card stays after the last sentence
 
     def construct(self):
         E = self.E
@@ -188,20 +187,15 @@ class NullQuestion(NarratedThreeDScene):
                 fixed(v)
                 self.play(FadeIn(v, shift=LEFT * 0.2), run_time=c.until(0.6))
 
-        # end card (after the narration)
-        card = VGroup(
-            Text("Try it yourself", font_size=40, color=S.ACCENT),
-            Text("notebook:  relativity_video.ipynb", font_size=28),
-            Text("Lean:  CauchySchwarzSignature.lean,  PlaneReduction.lean", font_size=28),
-            Text("github.com/yujuisu/gc-tutorial", font_size=28, color=GREY_A),
-            Text("boosts, a good introduction:", font_size=26, color=GREY_B),
-            Text(BOOST_VIDEO, font_size=28, color=GREY_A),
-        ).arrange(DOWN, buff=0.32)
-        card[4].shift(UP * 0.0)
+        # credit card (after the narration); links to the notebook, Lean files and the boost
+        # video go in the video's side info, not on screen
+        banner = ManimBanner(dark_theme=True).scale(0.45)
+        credit = VGroup(Text("Animated with", font_size=30, color=GREY_B), banner,
+                        Text("manim.community", font_size=28, color=GREY_A)).arrange(DOWN, buff=0.45)
         bg = Rectangle(width=config.frame_width, height=config.frame_height, fill_color=S.BG,
                        fill_opacity=1, stroke_width=0)
-        fixed(bg, card)
+        fixed(bg, credit)
         bg.set_opacity(0)
-        card.set_opacity(0)
-        self.play(bg.animate.set_fill(opacity=1), card.animate.set_opacity(1), run_time=1.2)
+        credit.set_opacity(0)
+        self.play(bg.animate.set_fill(opacity=1), credit.animate.set_opacity(1), run_time=1.2)
         self.wait(self.END_CARD - 1.2)

@@ -6,6 +6,10 @@
   python build.py --no-upload     # skip the Google Drive copy
 
 Output: out/narration_video.mp4 and out/narration_video.srt (with --beat: narration_video_b09.mp4 etc.) (same name, so players load it; from the scenes' actual cue times).
+
+Audio: manim's own (lossy) scene audio is dropped. The narration is laid out once from the
+lossless clips in audio/, at the start times each scene logged (media/cue_log), then encoded
+a single time as AAC at AUDIO_BITRATE.
 Both are then copied to Google Drive with rclone (UPLOAD_DEST), if that remote is configured.
 """
 
@@ -21,6 +25,9 @@ CUE_LOG = HERE / "media" / "cue_log"
 MANIM = [sys.executable, "-m", "manim"]
 QUALITY_DIR = {"l": "480p15", "m": "720p30", "h": "1080p60", "k": "2160p60"}
 UPLOAD_DEST = "gdrive:gc-tutorial-video"     # rclone remote:folder
+AUDIO_DIR = HERE / "audio"
+SR = 48000
+AUDIO_BITRATE = "192k"
 
 # (beat, module in scenes/, scene class), in playing order. Add beats as they are written.
 SCENES = [
@@ -68,6 +75,24 @@ def duration(f):
     return float(out.stdout)
 
 
+def write_narration(placements, total, path):
+    """Lay each lossless clip at its start time on one 48 kHz track; write 16-bit WAV."""
+    import wave
+    import numpy as np
+    track = np.zeros(int(round(total * SR)) + SR, dtype=np.float32)
+    for t, wav in placements:
+        with wave.open(str(wav)) as w:
+            assert w.getframerate() == SR and w.getnchannels() == 1, f"{wav}: expected 48 kHz mono"
+            x = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(np.float32) / 32768
+        i = int(round(t * SR))
+        track[i:i + len(x)] += x[: len(track) - i]
+    track = track[: int(round(total * SR))]
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes((np.clip(track, -1, 1) * 32767).astype("<i2").tobytes())
+    print(f"narration: {len(placements)} clips, peak {np.abs(track).max():.2f} -> {path.name}")
+
+
 def srt_time(t):
     ms = int(round(t * 1000))
     h, ms = divmod(ms, 3_600_000)
@@ -89,27 +114,24 @@ def main():
     parts_dir = OUT / "parts"
     parts_dir.mkdir(exist_ok=True)
 
-    parts, srt, t0 = [], [], 0.0
+    parts, srt, placements, t0 = [], [], [], 0.0
     for i, (beat, mod, cls) in enumerate(scenes):
         src = HERE / "scenes" / f"{mod}.py"
         if not args.no_render:
             run(MANIM + [f"-q{args.quality}", "-v", "WARNING", "--progress_bar", "none", str(src), cls], cwd=HERE)
         clip = HERE / "media" / "videos" / mod / QUALITY_DIR[args.quality] / f"{cls}.mp4"
-        # every part gets an audio track (silent if not yet recorded), so they concat cleanly
+        # video only: the narration is muxed once, losslessly assembled, at the end
         part = parts_dir / f"{i:02d}_{cls}.mp4"
-        cmd = ["ffmpeg", "-loglevel", "error", "-y", "-i", str(clip)]
-        if has_audio(clip):
-            cmd += ["-map", "0:v", "-map", "0:a"]
-        else:
-            cmd += ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
-                    "-map", "0:v", "-map", "1:a", "-shortest"]
-        run(cmd + ["-c:v", "copy", "-c:a", "aac", "-ar", "48000", "-ac", "2", str(part)])
+        run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(clip), "-map", "0:v", "-c:v", "copy", str(part)])
         parts.append(part)
 
         log = CUE_LOG / f"{cls}.json"
         if log.exists():
             for c in json.loads(log.read_text(encoding="utf-8"))["cues"]:
                 srt.append((t0 + c["start"], t0 + c["end"], f"[{c['id']}] {c['text']}"))
+                wav = c.get("audio") or (AUDIO_DIR / f"{c['id']}.wav")
+                if Path(wav).exists():
+                    placements.append((t0 + c["start"], Path(wav)))
         t0 += duration(part)
 
     lst = OUT / "parts.txt"
@@ -117,8 +139,15 @@ def main():
     # a partial build gets its own name, so it never overwrites the full cut
     suffix = "".join(f"_b{b:02d}" for b in sorted(set(args.beat or [])))
     video = OUT / f"narration_video{suffix}.mp4"
+    silent = OUT / "video_only.mp4"
     run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
-         "-c", "copy", str(video)])
+         "-c", "copy", str(silent)])
+    narration = OUT / f"narration{suffix}.wav"
+    write_narration(placements, duration(silent), narration)
+    run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(silent), "-i", str(narration),
+         "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", AUDIO_BITRATE,
+         "-ar", str(SR), "-ac", "2", "-movflags", "+faststart", str(video)])
+    silent.unlink()
     video.with_suffix(".srt").write_text("".join(
         f"{n}\n{srt_time(a)} --> {srt_time(b)}\n{text}\n\n" for n, (a, b, text) in enumerate(srt, 1)),
         encoding="utf-8")

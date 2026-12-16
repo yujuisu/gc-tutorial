@@ -2,3 +2,4 @@ media/
 out/
 cues.json
 __pycache__/
+audio/

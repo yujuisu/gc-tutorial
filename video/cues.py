@@ -6,7 +6,7 @@ Durations come from, in order of priority:
   3. an estimate            words / WORDS_PER_SEC
 then are scaled by the global "pace" and followed by a pause: "pause_after" per cue, else
 the recorded pause (audio/alignment.json) clamped to "sentence_pause" / "paragraph_pause",
-else the sentence / paragraph default. With recorded audio keep "pace" at 1.0 and use
+else the sentence / paragraph default ("default_pause": [0.35, 0.9]). With recorded audio keep "pace" at 1.0 and use
 "speech_tempo" (applied to the audio itself by align_audio.py --tempo-only).
 
 Run:  python video/cues.py      (prints the per-beat runtime table)
@@ -110,6 +110,7 @@ def build_cues(path=NARRATION):
     tempo = float(ov.get("speech_tempo", 1.0))
     tf = AUDIO_DIR / "tempo.json"           # per-cue factors written by align_audio.py
     tempos = {k: v["tempo"] for k, v in json.loads(tf.read_text()).items()} if tf.exists() else {}
+    d_sent, d_para = ov.get("default_pause", [SENTENCE_PAUSE, PARAGRAPH_PAUSE])  # no recorded gap
     s_lo, s_hi = ov.get("sentence_pause", [0.3, 0.6])
     p_lo, p_hi = ov.get("paragraph_pause", [0.6, 0.95])
     cues = []
@@ -132,7 +133,7 @@ def build_cues(path=NARRATION):
                     lo, hi = (p_lo, p_hi) if last else (s_lo, s_hi)
                     default = min(max(gaps[cid] / tempos.get(cid, tempo), lo), hi)
                 else:
-                    default = PARAGRAPH_PAUSE if last else SENTENCE_PAUSE
+                    default = d_para if last else d_sent
                 pause = o.get("pause_after", default)
                 cues.append({
                     "id": cid, "beat": b["beat"], "beat_title": b["title"],

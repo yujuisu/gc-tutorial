@@ -5,7 +5,7 @@
   python build.py --no-render     # just re-join what is already rendered
   python build.py --no-upload     # skip the Google Drive copy
 
-Output: out/narration_video.mp4 and out/narration_video.srt (with --beat: narration_video_b09.mp4 etc.) (same name, so players load it; from the scenes' actual cue times).
+Output: out/narration_video.mp4 and out/narration_video.srt (with --beat: narration_video_b09.mp4 etc.; -q m/h/k add _medium/_high/_4k) (same name, so players load it; from the scenes' actual cue times).
 
 Audio: manim's own (lossy) scene audio is dropped. The narration is laid out once from the
 lossless clips in audio/, at the start times each scene logged (media/cue_log), then encoded
@@ -107,6 +107,7 @@ def main():
     ap.add_argument("--beat", type=int, action="append", help="only these beats (repeatable)")
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--no-upload", action="store_true", help="don't copy the result to Google Drive")
+    ap.add_argument("--tag", default="", help="extra name suffix for a variant, e.g. --tag tempo")
     args = ap.parse_args()
 
     scenes = [s for s in SCENES if not args.beat or s[0] in args.beat]
@@ -138,6 +139,9 @@ def main():
     lst.write_text("".join(f"file '{p}'\n" for p in parts))
     # a partial build gets its own name, so it never overwrites the full cut
     suffix = "".join(f"_b{b:02d}" for b in sorted(set(args.beat or [])))
+    # ...and so does each quality above the default preview (-q h -> narration_video_high.mp4)
+    suffix += {"m": "_medium", "h": "_high", "k": "_4k"}.get(args.quality, "")
+    suffix += f"_{args.tag}" if args.tag else ""
     video = OUT / f"narration_video{suffix}.mp4"
     silent = OUT / "video_only.mp4"
     run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
